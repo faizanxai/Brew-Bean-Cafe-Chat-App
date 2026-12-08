@@ -1,10 +1,3 @@
-//
-//  NotificationManager.swift
-//  BrewBeanChatApp
-//
-//  Created by Faizan Nabi on 08/12/2026.
-//
-
 import Foundation
 import UserNotifications
 
@@ -29,6 +22,7 @@ final class NotificationManager {
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
         
-        UNUserNotificationCenter.current().add(request)   // ✅ NO callback wrapper
+        // 👇 SIMPLE SYNCHRONOUS CALL - EXACTLY LIKE BEFORE
+        UNUserNotificationCenter.current().add(request)
     }
 }

@@ -1,8 +1,3 @@
-//
-//  ChatViewModel.swift
-//  BrewBeanChatApp
-//
-
 import Foundation
 import SwiftData
 import Observation
@@ -37,6 +32,7 @@ final class ChatViewModel {
             senderName: currentUser,
             status: .sending
         )
+        
         messageService.saveMessage(newMessage, to: chat)
         messageText = ""
         selectedImageData = nil
@@ -46,17 +42,18 @@ final class ChatViewModel {
             return
         }
         
-       
-        NotificationManager.shared.scheduleNotification(
-            title: "Brew & Bean",
-            body: "You have a new reply from the cafe"
-        )
-        
         Task {
             do {
                 let serverReply = try await messageService.sendMessageToServer(text: text)
+                
                 messageService.updateStatus(for: newMessage, to: .sent)
                 messageService.saveMessage(serverReply, to: chat)
+                
+                // 👇 THIS IS EXACTLY WHAT YOU HAD ORIGINALLY
+                NotificationManager.shared.scheduleNotification(
+                    title: "Brew & Bean",
+                    body: serverReply.content
+                )
             } catch {
                 messageService.updateStatus(for: newMessage, to: .failed)
             }
