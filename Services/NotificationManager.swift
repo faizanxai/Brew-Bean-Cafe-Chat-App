@@ -9,7 +9,7 @@ final class NotificationManager {
         do {
             try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
         } catch {
-            print("Notification permission denied: \(error)")
+            print("Notification permission denied: \(error.localizedDescription)")
         }
     }
     
@@ -22,7 +22,12 @@ final class NotificationManager {
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
         
-        // 👇 SIMPLE SYNCHRONOUS CALL - EXACTLY LIKE BEFORE
-        UNUserNotificationCenter.current().add(request)
+        UNUserNotificationCenter.current().add(request) { error in
+            if let error = error {
+                print("❌ [UserNotifications] Notifications are not allowed for this application. Error: \(error.localizedDescription)")
+            } else {
+                print("✅ [UserNotifications] Notification request was successfully added.")
+            }
+        }
     }
 }
