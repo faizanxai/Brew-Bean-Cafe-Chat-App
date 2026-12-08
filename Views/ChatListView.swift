@@ -5,7 +5,6 @@
 //  Created by Faizan Nabi on 12/11/2026.
 //
 
-
 import SwiftUI
 import SwiftData
 
@@ -14,45 +13,52 @@ struct ChatListView: View {
     @Query(sort: \Chat.createdAt, order: .reverse) private var chats: [Chat]
 
     let networkMonitor: NetworkMonitor
-    
+
+    private let rowSurface = Color.white.opacity(0.85)
+    private let cardTextColor = Color(red: 0.24, green: 0.14, blue: 0.08)
+
     var body: some View {
         NavigationStack {
             List {
                 ForEach(chats) { chat in
                     NavigationLink(value: chat) {
-                        // 👇 Use the extracted view here
                         ChatRowView(chat: chat)
                     }
-                    .listRowBackground(Color.white.opacity(0.85))
+                    .listRowBackground(rowSurface)
                 }
                 .onDelete(perform: deleteChats)
             }
             .scrollContentBackground(.hidden)
-            .background(Color(red: 0.98, green: 0.95, blue: 0.90))
+            .background(Color.appBackground.ignoresSafeArea())
             .navigationTitle("Brew & Bean")
-            .tint(.brown)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { EditButton() }
-                ToolbarItem {
-                    Button(action: addChat) { Label("New Chat", systemImage: "plus") }
+                ToolbarItem(placement: .topBarLeading) {
+                    EditButton()
+                        .foregroundStyle(.accent)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: addChat) {
+                        Label("New Chat", systemImage: "plus")
+                    }
+                    .foregroundStyle(.accent)
                 }
             }
             .overlay {
                 if chats.isEmpty {
-                    ContentUnavailableView(
-                        "No Chats Yet",
-                        systemImage: "cup.and.saucer.fill",
-                        description: Text("Tap + to start a conversation")
-                    )
+                    ContentUnavailableView {
+                        Label("No Chats Yet", systemImage: "cup.and.saucer.fill")
+                            .foregroundStyle(Color.appText)
+                    } description: {
+                        Text("Tap + to start a conversation")
+                            .foregroundStyle(Color.appText.opacity(0.75))
+                    }
                 }
             }
             .navigationDestination(for: Chat.self) { chat in
-                ChatDetailView(chat: chat,context: context, networkMonitor:  networkMonitor)
+                ChatDetailView(chat: chat, context: context, networkMonitor: networkMonitor)
             }
         }
     }
-
-   
 
     private func addChat() {
         withAnimation {
@@ -68,6 +74,6 @@ struct ChatListView: View {
 }
 
 #Preview {
-    ChatListView( networkMonitor: NetworkMonitor())
+    ChatListView(networkMonitor: NetworkMonitor())
         .modelContainer(for: [User.self, Chat.self, Message.self], inMemory: true)
 }

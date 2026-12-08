@@ -4,7 +4,6 @@
 //
 //  Created by Faizan Nabi on 11/11/2026.
 //
-
 import Foundation
 import SwiftData
 
@@ -16,6 +15,7 @@ enum MessageStatus: String, Codable {
 final class Message {
     var id: UUID
     var content: String
+    var imageData: Data?
     var timestamp: Date
     var senderName: String
     var statusRaw: String
@@ -26,9 +26,10 @@ final class Message {
         set { statusRaw = newValue.rawValue }
     }
 
-    init(id: UUID = UUID(), content: String, timestamp: Date = .now, senderName: String, status: MessageStatus = .sending) {
+    init(id: UUID = UUID(), content: String = "", imageData: Data? = nil, timestamp: Date = .now, senderName: String, status: MessageStatus = .sending) {
         self.id = id
         self.content = content
+        self.imageData = imageData
         self.timestamp = timestamp
         self.senderName = senderName
         self.statusRaw = status.rawValue

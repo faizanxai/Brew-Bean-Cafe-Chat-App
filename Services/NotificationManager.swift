@@ -1,3 +1,11 @@
+//
+//  NotificationManager.swift
+//  BrewBeanChatApp
+//
+//  Created by Faizan Nabi on 08/12/2026.
+//
+
+
 import Foundation
 import UserNotifications
 
@@ -18,7 +26,7 @@ final class NotificationManager {
     }
     
     func scheduleNotification(title: String, body: String) {
-        // Production check: only schedule if permission is granted
+       
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized else {
                 print("Cannot schedule: notifications not authorized.")

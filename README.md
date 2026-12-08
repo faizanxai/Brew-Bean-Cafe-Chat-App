@@ -32,3 +32,9 @@ Instead, the app leans directly into Apple's modern SwiftData boilerplate:
 - **Simulated Server:** The service uses `Task.sleep(for: .seconds(1))` to simulate a 1-second network delay, then reads a random response from a local `mock_replies.json` file to simulate the cafe replying.
 - **Offline Detection:** Implemented `NWPathMonitor` to continuously check internet connectivity. If the user is offline, a red banner appears, and sent messages are instantly marked as `.failed`.
 - **Persistence:** Messages are saved to the local SwiftData database and automatically re-populate the chat screen when the app is relaunched.
+## Task 4: UI, Media, and Local Notifications
+
+- **Media Sharing:** Integrated `PhotosPicker` to allow users to select images from their photo library. Images are compressed and saved directly into SwiftData as `Data`.
+- **Notifications:** Implemented `UNUserNotificationCenter` to request permissions and schedule local notifications. When the simulated server replies, a notification is pushed (even if the app is backgrounded).
+- **UI Polish:** Added an `ContentUnavailableView` for empty chat states, an image preview tray before sending, and dynamic message bubbles that resize based on text length.
+- **Error States:** Displays an offline banner using `NWPathMonitor` and shows status icons (clock, checkmark, error) on outgoing messages.
