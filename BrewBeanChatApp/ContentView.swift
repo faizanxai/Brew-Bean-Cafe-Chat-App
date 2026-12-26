@@ -1,55 +1,44 @@
+// xcode: set sdk=iOS
+
 //
 //  ContentView.swift
 //  BrewBeanChatApp
 //
-//  Created by Faizan Nabi on 22/12/2026.
+//  Created by Faizan Nabi on 11/11/2026.
 //
+
 
 import SwiftUI
 import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    @Environment(\.modelContext) private var context
+    @State private var authViewModel = AuthViewModel()
+    @State private var networkMonitor = NetworkMonitor()
+    @State private var uiTestChat: Chat?
+
+    private var isUITesting: Bool {
+        ProcessInfo.processInfo.arguments.contains("-uiTesting")
+    }
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
+        Group {
+            if isUITesting, let uiTestChat {
+                NavigationStack {
+                    ChatDetailView(chat: uiTestChat, context: context, networkMonitor: networkMonitor)
                 }
-                .onDelete(perform: deleteItems)
+            } else if authViewModel.isAuthenticated {
+                ChatListView(networkMonitor: networkMonitor)
+            } else {
+                AuthView(viewModel: authViewModel)
             }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
         }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+        .onAppear {
+            if isUITesting, uiTestChat == nil {
+                let chat = Chat(title: "UI Test Chat")
+                context.insert(chat)
+                try? context.save()
+                uiTestChat = chat
             }
         }
     }
@@ -57,5 +46,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+        .modelContainer(for: [User.self, Chat.self, Message.self], inMemory: true)
 }
