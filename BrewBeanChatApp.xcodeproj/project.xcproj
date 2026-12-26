@@ -20,6 +20,8 @@
     },
   ],
   "files": [
+    { "path": "README.md", "target-membership": [ "BrewBeanChatApp/resources" ] },
+    { "kind": "folder", "path": "Screenshots", "target-membership": [ "BrewBeanChatApp" ] },
     { "kind": "folder", "path": "BrewBeanChatApp", "target-membership": [ "BrewBeanChatApp" ] },
     { "kind": "folder", "path": "BrewBeanChatAppTests", "target-membership": [ "BrewBeanChatAppTests" ] },
     { "kind": "folder", "path": "BrewBeanChatAppUITests", "target-membership": [ "BrewBeanChatAppUITests" ] },
